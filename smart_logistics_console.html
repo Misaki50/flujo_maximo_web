@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang='es'>
+<head>
+    <meta charset='UTF-8'>
+    <title>Smart Logistics Perú - Centro de Control Inteligente</title>
+    <script src='https://cdn.tailwindcss.com'></script>
+    <script type='text/javascript' src='https://unpkg.com/vis-network/standalone/umd/vis-network.min.js'></script>
+    <style>
+        #network-container { 
+            width: 100%;
+            height: 520px;
+            border-radius: 1.25rem;
+            background: radial-gradient(circle, #1e293b 0%, #0f172a 100%);
+            border: 1px solid #334155;
+        }
+        /* Estilo personalizado de scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class='bg-[#0b0f19] p-4 md:p-6 font-sans text-slate-100'>
+    <div class='max-w-7xl mx-auto bg-slate-900/90 rounded-3xl shadow-2xl p-6 border border-slate-800 backdrop-blur-md'>
+
+        <!-- Header con Identidad Tecnológica -->
+        <div class='flex flex-col md:flex-row md:items-center md:justify-between border-b border-slate-800 pb-6 mb-6'>
+            <div class='flex items-center gap-4'>
+                <div class='p-3 bg-blue-500/10 text-blue-400 rounded-2xl text-2xl font-black border border-blue-500/30 animate-pulse'>
+                    SL
+                </div>
+                <div>
+                    <span class='text-xs font-bold text-blue-500 tracking-widest uppercase'>Consola de Ingeniería y Optimización</span>
+                    <h1 class='text-3xl font-extrabold text-white mt-1'>Smart Logistics Perú</h1>
+                    <p class='text-slate-400 text-sm mt-0.5'>Editor y simulador de flujo máximo para la red de distribución tecnológica nacional.</p>
+                </div>
+            </div>
+            <div class='mt-4 md:mt-0 flex gap-3'>
+                <div class='bg-slate-950 px-4 py-2.5 rounded-xl border border-slate-800'>
+                    <span class='block text-[10px] text-slate-500 uppercase font-bold'>Flujo Total Activo</span>
+                    <span id='metric-flow' class='text-xl font-black text-blue-400'>17 t</span>
+                </div>
+                <div class='bg-slate-950 px-4 py-2.5 rounded-xl border border-slate-800'>
+                    <span class='block text-[10px] text-slate-500 uppercase font-bold'>Capacidad Límite</span>
+                    <span id='metric-cap' class='text-xl font-black text-rose-400'>17 t</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cuerpo de Tres Columnas para máxima densidad de información -->
+        <div class='grid grid-cols-1 lg:grid-cols-12 gap-6'>
+
+            <!-- COLUMNA IZQUIERDA: Conceptos y Teoría Avanzada (Punto 12) -->
+            <div class='lg:col-span-3 space-y-4 max-h-[600px] overflow-y-auto pr-1'>
+                <div class='bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3'>
+                    <h3 class='text-xs font-bold text-blue-400 tracking-widest uppercase flex items-center gap-2'>
+                        <span>📘</span> 12. Marco Conceptual
+                    </h3>
+                    <div class='space-y-3 text-xs'>
+                        <div class='border-l-2 border-blue-500 pl-2 py-0.5'>
+                            <strong class='text-white block'>Capacidad (u, v):</strong>
+                            <span class='text-slate-400'>Límite superior físico de transporte establecido para cada arista de la red.</span>
+                        </div>
+                        <div class='border-l-2 border-emerald-500 pl-2 py-0.5'>
+                            <strong class='text-white block'>Flujo f(u, v):</strong>
+                            <span class='text-slate-400'>La cantidad de toneladas por unidad de tiempo asignada de manera real a ese tramo.</span>
+                        </div>
+                        <div class='border-l-2 border-amber-500 pl-2 py-0.5'>
+                            <strong class='text-white block'>Flujo Residual:</strong>
+                            <span class='text-slate-400'>La capacidad sobrante o retorno potencial en la red (C_f = Capacidad - Flujo).</span>
+                        </div>
+                        <div class='border-l-2 border-indigo-500 pl-2 py-0.5'>
+                            <strong class='text-white block'>Conservación de Flujo:</strong>
+                            <span class='text-slate-400'>La suma de entradas a todo nodo intermedio (A, B, C, D) es idéntica a su suma de salidas.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class='bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3'>
+                    <h3 class='text-xs font-bold text-amber-400 tracking-widest uppercase flex items-center gap-2'>
+                        <span>🚀</span> 17. Propuesta de Optimización
+                    </h3>
+                    <p class='text-xs text-slate-400 leading-relaxed'>
+                        Para romper el embotellamiento actual de 17 t:
+                        <br><br>
+                        1. Incrementar <strong>A ➔ D</strong> de <span class='text-rose-400 font-bold'>5 a 8 t</span>.
+                        <br>
+                        2. Incrementar <strong>D ➔ T</strong> de <span class='text-rose-400 font-bold'>10 a 13 t</span>.
+                    </p>
+                    <button onclick='simularOptimizacion()' class='w-full bg-gradient-to-r from-amber-600 to-yellow-500 hover:from-amber-500 hover:to-yellow-400 text-slate-950 font-black py-2.5 rounded-xl text-xs uppercase transition-all tracking-wider shadow-lg shadow-amber-600/20'>
+                        ⚡ Simular Optimización en Vivo
+                    </button>
+                </div>
+            </div>
+
+            <!-- COLUMNA CENTRAL: Visualizador de Grafo Interactivo -->
+            <div class='lg:col-span-6 flex flex-col space-y-3'>
+                <div class='flex justify-between items-center'>
+                    <span class='text-xs font-bold text-slate-400 uppercase tracking-widest'>Mapa Logístico Interactivo de Carga</span>
+                    <span class='bg-slate-950 text-slate-400 text-[10px] px-3 py-1 rounded-full font-bold border border-slate-800 flex items-center gap-1.5'>
+                        <span class='h-2 w-2 rounded-full bg-red-500 animate-ping'></span> Canales Rojos: Saturados
+                    </span>
+                </div>
+                <div id='network-container'></div>
+            </div>
+
+            <!-- COLUMNA DERECHA: Análisis Algorítmico, Editor e Inspector (Puntos 13, 14, 15, 16) -->
+            <div class='lg:col-span-3 space-y-4 max-h-[600px] overflow-y-auto pr-1'>
+
+                <!-- EDITOR DINÁMICO DE RED -->
+                <div class='bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3'>
+                    <h3 class='text-xs font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2'>
+                        <span>🛠️</span> Editor de Canales en Vivo
+                    </h3>
+                    <div class='space-y-3 text-[11px]'>
+                        <div class='grid grid-cols-2 gap-2'>
+                            <div>
+                                <label class='block text-slate-400 mb-0.5 font-semibold'>Origen</label>
+                                <select id='edit-from' class='w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-white focus:outline-none'>
+                                    <option value='S'>S</option>
+                                    <option value='A'>A</option>
+                                    <option value='B'>B</option>
+                                    <option value='C'>C</option>
+                                    <option value='D'>D</option>
+                                    <option value='T'>T</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class='block text-slate-400 mb-0.5 font-semibold'>Destino</label>
+                                <select id='edit-to' class='w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-white focus:outline-none'>
+                                    <option value='A'>A</option>
+                                    <option value='B'>B</option>
+                                    <option value='C'>C</option>
+                                    <option value='D'>D</option>
+                                    <option value='T' selected>T</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class='grid grid-cols-2 gap-2'>
+                            <div>
+                                <label class='block text-slate-400 mb-0.5 font-semibold'>Flujo (t)</label>
+                                <input type='number' id='edit-flow' value='5' class='w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-white focus:outline-none'>
+                            </div>
+                            <div>
+                                <label class='block text-slate-400 mb-0.5 font-semibold'>Capacidad</label>
+                                <input type='number' id='edit-capacity' value='10' class='w-full bg-slate-900 border border-slate-700 rounded-lg p-1.5 text-white focus:outline-none'>
+                            </div>
+                        </div>
+                        <button onclick='saveRoute()' class='w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 rounded-xl text-xs uppercase transition-all tracking-wider'>
+                            Actualizar Red
+                        </button>
+                    </div>
+                </div>
+
+                <!-- CAMINOS, CUELLOS Y CORTE (Puntos 14, 15, 16) -->
+                <div class='bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-3'>
+                    <h3 class='text-xs font-bold text-rose-400 tracking-widest uppercase flex items-center gap-2'>
+                        <span>🔬</span> Auditoría del Algoritmo
+                    </h3>
+                    <div class='text-[11px] space-y-2.5 leading-relaxed'>
+                        <div class='bg-slate-900 p-2 rounded-lg border border-slate-800'>
+                            <strong class='text-white block'>14. Caminos Aumentantes:</strong>
+                            <ul class='list-disc list-inside text-slate-400 mt-1 space-y-0.5'>
+                                <li>S ➔ A ➔ C ➔ T (+7t)</li>
+                                <li>S ➔ A ➔ D ➔ T (+2t)</li>
+                                <li>S ➔ B ➔ D ➔ T (+8t)</li>
+                            </ul>
+                        </div>
+                        <div class='bg-slate-900 p-2 rounded-lg border border-slate-800'>
+                            <strong class='text-white block'>14. Cuellos de Botella:</strong>
+                            <span class='text-rose-400 font-semibold'>A-C</span>, <span class='text-rose-400 font-semibold'>B-D</span> y <span class='text-rose-400 font-semibold'>D-T</span> determinan el tope del flujo de carga.
+                        </div>
+                        <div class='bg-slate-900 p-2 rounded-lg border border-slate-800'>
+                            <strong class='text-white block'>15. Corte Mínimo Identificado:</strong>
+                            Conjunto de aristas críticas: <strong class='text-blue-400'>{A-C, D-T}</strong>, cuya desconexión separa S de T. Capacidad acumulada = <span class='text-emerald-400 font-bold'>17 t</span>.
+                        </div>
+                        <div class='bg-slate-900 p-2 rounded-lg border border-slate-800'>
+                            <strong class='text-white block'>16. Max-Flow Min-Cut:</strong>
+                            <span class='text-slate-400'>La equivalencia matemática perfecta se cumple: Flujo Máximo (17) = Capacidad de Corte Mínimo (17).</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- INSPECTOR DINÁMICO -->
+                <div class='bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2.5'>
+                    <h3 class='text-xs font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-1.5'>
+                        <span>📊</span> Inspector de Canal
+                    </h3>
+                    <p class='text-[11px] text-slate-400' id='inspect-placeholder'>Haz clic en cualquier tramo del mapa para ver el estado operativo detallado.</p>
+                    <div id='inspect-details' class='hidden text-[11px] space-y-2'>
+                        <div class='flex justify-between'><span class='text-slate-400'>Tramo:</span> <span class='font-bold text-blue-400' id='val-path'>-</span></div>
+                        <div class='flex justify-between'><span class='text-slate-400'>Flujo:</span> <span class='font-bold text-emerald-400' id='val-flow'>-</span></div>
+                        <div class='flex justify-between'><span class='text-slate-400'>Capacidad:</span> <span class='font-bold text-rose-400' id='val-capacity'>-</span></div>
+                        <div class='flex justify-between'><span class='text-slate-400'>Estado:</span> <span class='px-1.5 py-0.5 font-bold rounded text-[9px]' id='val-status'>-</span></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        var initialNodes = [{"id": "S", "label": "S", "color": "#2563eb", "font": {"color": "white", "size": 14, "bold": true}}, {"id": "A", "label": "A", "color": "#475569", "font": {"color": "white", "size": 14, "bold": true}}, {"id": "B", "label": "B", "color": "#475569", "font": {"color": "white", "size": 14, "bold": true}}, {"id": "C", "label": "C", "color": "#475569", "font": {"color": "white", "size": 14, "bold": true}}, {"id": "D", "label": "D", "color": "#475569", "font": {"color": "white", "size": 14, "bold": true}}, {"id": "T", "label": "T", "color": "#059669", "font": {"color": "white", "size": 14, "bold": true}}];
+        var rawEdges = [{"from": "S", "to": "A", "flow": 9, "capacity": 12}, {"from": "S", "to": "B", "flow": 8, "capacity": 10}, {"from": "A", "to": "C", "flow": 7, "capacity": 7}, {"from": "A", "to": "D", "flow": 2, "capacity": 5}, {"from": "B", "to": "D", "flow": 8, "capacity": 8}, {"from": "C", "to": "T", "flow": 7, "capacity": 8}, {"from": "D", "to": "T", "flow": 10, "capacity": 10}];
+
+        var nodes = new vis.DataSet(initialNodes);
+        var edges = new vis.DataSet();
+
+        function renderEdges() { 
+            edges.clear();
+            rawEdges.forEach(function(edge) {
+                var isSaturated = edge.flow >= edge.capacity;
+                var label = edge.flow + " / " + edge.capacity + " t";
+                if (isSaturated) label += " (Límite)";
+
+                edges.add({
+                    from: edge.from,
+                    to: edge.to,
+                    label: label,
+                    arrows: 'to',
+                    width: isSaturated ? 4 : 2,
+                    color: { color: isSaturated ? '#ef4444' : '#3b82f6' },
+                    font: { color: '#94a3b8', background: '#0f172a', size: 10 }
+                });
+            });
+            calculateMetrics();
+        }
+
+        function calculateMetrics() {
+            var totalFlowS = 0;
+            var maxCapacityS = 0;
+            rawEdges.forEach(function(edge) {
+                if (edge.from === 'S') {
+                    totalFlowS += parseFloat(edge.flow) || 0;
+                    maxCapacityS += parseFloat(edge.capacity) || 0;
+                }
+            });
+            document.getElementById('metric-flow').innerText = totalFlowS + " t";
+            document.getElementById('metric-cap').innerText = maxCapacityS + " t";
+        }
+
+        function saveRoute() {
+            var fromNode = document.getElementById('edit-from').value;
+            var toNode = document.getElementById('edit-to').value;
+            var flowVal = parseInt(document.getElementById('edit-flow').value) || 0;
+            var capVal = parseInt(document.getElementById('edit-capacity').value) || 0;
+
+            if (fromNode === toNode) {
+                alert("El origen y destino de un tramo no pueden ser iguales.");
+                return;
+            }
+
+            var found = false;
+            for (var i = 0; i < rawEdges.length; i++) {
+                if (rawEdges[i].from === fromNode && rawEdges[i].to === toNode) {
+                    rawEdges[i].flow = flowVal;
+                    rawEdges[i].capacity = capVal;
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found) {
+                rawEdges.push({
+                    from: fromNode,
+                    to: toNode,
+                    flow: flowVal,
+                    capacity: capVal
+                });
+            }
+
+            renderEdges();
+        }
+
+        function simularOptimizacion() {
+            // Aplicar la propuesta de mejora del punto 17 de manera dinámica en JavaScript
+            rawEdges.forEach(function(edge) {
+                if (edge.from === 'S' && edge.to === 'A') {
+                    edge.flow = 12; // Canaliza el total del origen
+                }
+                if (edge.from === 'A' && edge.to === 'D') {
+                    edge.capacity = 8;
+                    edge.flow = 5;
+                }
+                if (edge.from === 'D' && edge.to === 'T') {
+                    edge.capacity = 13;
+                    edge.flow = 13;
+                }
+            });
+            renderEdges();
+            alert("Simulación de optimización activada: Capacidad incrementada. Flujo total elevado a 20 t.");
+        }
+
+        var container = document.getElementById('network-container');
+        var data = { nodes: nodes, edges: edges };
+        var options = {
+            physics: {
+                enabled: true,
+                barnesHut: {
+                    gravitationalConstant: -1800,
+                    centralGravity: 0.35,
+                    springLength: 150
+                }
+            },
+            nodes: {
+                shape: 'box',
+                margin: 12,
+                borderWidth: 2,
+                shadow: true,
+                font: { size: 12, bold: true }
+            }
+        };
+
+        var network = new vis.Network(container, data, options);
+        renderEdges();
+
+        network.on("click", function (params) {
+            var placeholder = document.getElementById('inspect-placeholder');
+            var details = document.getElementById('inspect-details');
+
+            if (params.edges.length === 1 && params.nodes.length === 0) {
+                var edgeId = params.edges[0];
+                var edgeVisual = edges.get(edgeId);
+                var originalEdge = rawEdges.find(function(e) {
+                    return e.from === edgeVisual.from && e.to === edgeVisual.to;
+                });
+
+                if (originalEdge) {
+                    placeholder.classList.add('hidden');
+                    details.classList.remove('hidden');
+
+                    document.getElementById('val-path').innerText = originalEdge.from + " ➔ " + originalEdge.to;
+                    document.getElementById('val-flow').innerText = originalEdge.flow + " t";
+                    document.getElementById('val-capacity').innerText = originalEdge.capacity + " t";
+
+                    var isSat = originalEdge.flow >= originalEdge.capacity;
+                    var statusLabel = document.getElementById('val-status');
+                    statusLabel.innerText = isSat ? "Saturado" : "Fluido";
+                    statusLabel.className = isSat ? "px-1.5 py-0.5 font-bold rounded text-[9px] bg-rose-500/20 text-rose-400 border border-rose-500/30" : "px-1.5 py-0.5 font-bold rounded text-[9px] bg-blue-500/20 text-blue-400 border border-blue-500/30";
+
+                    document.getElementById('edit-from').value = originalEdge.from;
+                    document.getElementById('edit-to').value = originalEdge.to;
+                    document.getElementById('edit-flow').value = originalEdge.flow;
+                    document.getElementById('edit-capacity').value = originalEdge.capacity;
+                }
+            } else {
+                placeholder.classList.remove('hidden');
+                details.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
